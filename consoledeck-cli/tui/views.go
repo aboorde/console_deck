@@ -3,6 +3,8 @@ package tui
 import (
 	"fmt"
 	"strings"
+
+	"github.com/charmbracelet/lipgloss"
 )
 
 func (m Model) View() string {
@@ -15,31 +17,43 @@ func (m Model) View() string {
 func (m Model) viewList() string {
 	s := titleStyle.Render("ConsoleDeck") + "\n\n"
 
-	for i := 0; i < 9; i++ {
-		key := fmt.Sprintf("BUTTON_%d", i+1)
-		btn := m.config[key]
+	// Build 3x3 grid
+	var rows []string
+	for row := 0; row < 3; row++ {
+		var buttons []string
+		for col := 0; col < 3; col++ {
+			i := row*3 + col
+			key := fmt.Sprintf("BUTTON_%d", i+1)
+			btn := m.config[key]
 
-		cursor := "  "
-		style := normalStyle
-		if i == m.cursor {
-			cursor = "› "
-			style = selectedStyle
+			// Button content
+			typeStr := strings.ToUpper(btn.Type)
+			if typeStr == "" {
+				typeStr = "NONE"
+			}
+			content := fmt.Sprintf("%d\n%s\n%s",
+				i+1,
+				typeStyle.Render(typeStr),
+				truncate(btn.Value, 18),
+			)
+
+			// Apply style based on selection
+			style := buttonStyle
+			if i == m.cursor {
+				style = selectedButtonStyle
+			}
+			buttons = append(buttons, style.Render(content))
 		}
-
-		typeStr := strings.ToUpper(btn.Type)
-		line := fmt.Sprintf("%s%d  %s  %s",
-			cursor, i+1,
-			typeStyle.Render(fmt.Sprintf("%-4s", typeStr)),
-			truncate(btn.Value, 40),
-		)
-		s += style.Render(line) + "\n"
+		rows = append(rows, lipgloss.JoinHorizontal(lipgloss.Top, buttons...))
 	}
 
-	help := "↑/↓ move  enter edit  t test  q quit"
+	s += lipgloss.JoinVertical(lipgloss.Left, rows...)
+
+	help := "\n\n←/→/↑/↓ move  enter edit  t test  q quit"
 	if m.status != "" {
-		help = m.status + "  •  " + help
+		help = "\n\n" + m.status + "  •  " + "←/→/↑/↓ move  enter edit  t test  q quit"
 	}
-	s += "\n" + dimStyle.Render(help)
+	s += dimStyle.Render(help)
 	return boxStyle.Render(s)
 }
 

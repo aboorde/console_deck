@@ -65,11 +65,23 @@ func (m Model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "q", "ctrl+c":
 		return m, tea.Quit
 	case "up", "k":
-		if m.cursor > 0 {
-			m.cursor--
+		// Move up one row (subtract 3)
+		if m.cursor >= 3 {
+			m.cursor -= 3
 		}
 	case "down", "j":
-		if m.cursor < 8 {
+		// Move down one row (add 3)
+		if m.cursor <= 5 {
+			m.cursor += 3
+		}
+	case "left", "h":
+		// Move left in row
+		if m.cursor%3 != 0 {
+			m.cursor--
+		}
+	case "right", "l":
+		// Move right in row
+		if m.cursor%3 != 2 {
 			m.cursor++
 		}
 	case "enter":

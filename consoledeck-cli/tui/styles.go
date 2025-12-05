@@ -16,7 +16,6 @@ var (
 			Foreground(lipgloss.Color("252"))
 
 	typeStyle = lipgloss.NewStyle().
-			Width(6).
 			Foreground(lipgloss.Color("39"))
 
 	dimStyle = lipgloss.NewStyle().
@@ -25,4 +24,13 @@ var (
 	boxStyle = lipgloss.NewStyle().
 			Border(lipgloss.RoundedBorder()).
 			Padding(0, 1)
+
+	buttonStyle = lipgloss.NewStyle().
+			Width(22).
+			Height(4).
+			Border(lipgloss.RoundedBorder()).
+			Padding(0, 1)
+
+	selectedButtonStyle = buttonStyle.
+				BorderForeground(lipgloss.Color("212"))
 )
