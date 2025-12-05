@@ -1,15 +1,15 @@
 {
   "BUTTON_1": {
     "type": "link",
-    "value": "https://www.youtube.it"
+    "value": "https://www.youtube.com"
   },
   "BUTTON_2": {
-    "type": "none",
-    "value": ""
+    "type": "link",
+    "value": "https://www.google.com"
   },
   "BUTTON_3": {
-    "type": "none",
-    "value": ""
+    "type": "link",
+    "value": "https://twitch.tv"
   },
   "BUTTON_4": {
     "type": "none",

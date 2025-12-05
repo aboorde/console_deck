@@ -1,39 +1,54 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for Claude Code when working with this repository.
 
 ## Project Overview
 
-ConsoleDeck is a Windows macro deck application with a Pygame GUI for configuring 9 buttons that launch websites or executables. It integrates with Arduino hardware for physical button input and volume control via rotary encoder.
+ConsoleDeck is a cross-platform macro deck with Arduino hardware integration. It consists of:
+- **Python serial listener** - Headless daemon that executes button actions
+- **Go TUI** - Terminal interface for configuring buttons (`consoledeck-cli/`)
 
 ## Commands
 
 ```bash
-# GUI mode - configure buttons visually
-python main.py --gui
-
-# Serial mode - listen for Arduino hardware input (headless)
+# Run serial listener (production)
 python main.py
 
-# Install dependencies
-pip install pygame pyperclip pyserial
+# Configure buttons via TUI
+cd consoledeck-cli && go build -o deck && ./deck
+
+# Python dependencies
+pip install pyserial pynput
+
+# Go dependencies (handled by go.mod)
+cd consoledeck-cli && go mod download
 ```
 
 ## Architecture
 
-**Dual-mode operation:**
-- `--gui`: Pygame event loop for visual configuration
-- Default: Serial listener waiting for Arduino commands on COM11 at 9600 baud
+- `main.py` - Entry point, loads config, starts serial listener loop
+- `logic.py` - Serial communication, action execution (link/exe), media key simulation via pynput
+- `consoledeck-cli/` - Go TUI using BubbleTea framework
+  - `config/config.go` - Config loading/saving
+  - `tui/model.go` - State machine
+  - `tui/views.go` - Render logic
+- `arduino_worker/arduino_worker.ino` - Hardware firmware
 
-**Module responsibilities:**
-- `main.py` - Entry point, event loop, keyboard/mouse handling
-- `gui.py` - Pygame rendering (`draw_buttons`, `draw_config_panel`), UI state
-- `logic.py` - Config persistence, `execute_action`, `listen_serial`, Windows media key simulation
+## Arduino Protocol (9600 baud)
 
-**Arduino protocol** (`arduino_worker/arduino_worker.ino`):
-- Buttons send: `BUTTON_1` through `BUTTON_9`, `MEDIA`
-- Encoder sends: `VOLUME_{N}` (absolute counter), `MUTE`
+- Buttons: `BUTTON_1` through `BUTTON_9`, `MEDIA`
+- Encoder: `VOLUME_{N}` (absolute counter), `MUTE`
+
+## Config Format (config.json)
+
+```json
+{
+  "BUTTON_1": { "type": "link", "value": "https://example.com" },
+  "BUTTON_2": { "type": "exe", "value": "/path/to/app" },
+  "BUTTON_3": { "type": "none", "value": "" }
+}
+```
 
 ## Platform Notes
 
-Windows-only due to `ctypes.windll.user32` for media key simulation (VK_VOLUME_UP/DOWN, VK_VOLUME_MUTE, VK_MEDIA_PLAY_PAUSE).
+Cross-platform: Uses `pynput` for media keys, auto-detects Arduino on Windows (COM*) and Linux (ttyACM*/ttyUSB*).

@@ -8,7 +8,7 @@
 const int buttonPins[] = {6, 7, 8, 9, 10, 11, 12, A0, A1, 2};
 
 // Debounce timing
-#define DEBOUNCE_MS 50
+#define DEBOUNCE_MS 200
 #define ENCODER_SW_DEBOUNCE_MS 150
 
 // Button state tracking
