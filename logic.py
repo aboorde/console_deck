@@ -6,16 +6,16 @@ import serial
 import time
 import ctypes
 
-PORTA_ARDUINO = "COM11"
+ARDUINO_PORT = "COM11"
 BAUDRATE = 9600
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_FILE = os.path.join(SCRIPT_DIR, "config.json")
 
-# Stato del pulsante selezionato
-pulsante_selezionato = None
+# Selected button state
+selected_button = None
 
-# Stato interno per VOLUME
+# Internal state for VOLUME
 last_volume_value = 0
 is_muted = False
 
@@ -38,38 +38,38 @@ def save_config(config):
     with open(CONFIG_FILE, "w") as f:
         json.dump(config, f, indent=2)
 
-def esegui_azione(azione):
-    if azione["type"] == "link" and azione["value"]:
-        webbrowser.open(azione["value"])
-    elif azione["type"] == "exe" and azione["value"]:
+def execute_action(action):
+    if action["type"] == "link" and action["value"]:
+        webbrowser.open(action["value"])
+    elif action["type"] == "exe" and action["value"]:
         try:
-            subprocess.Popen(azione["value"])
+            subprocess.Popen(action["value"])
         except Exception as e:
-            print("Errore aprendo eseguibile:", e)
+            print("Error opening executable:", e)
     else:
-        print("Nessuna azione definita")
+        print("No action defined")
 
-def ascolta_seriale(config):
+def listen_serial(config):
     try:
-        with serial.Serial(PORTA_ARDUINO, BAUDRATE, timeout=1) as ser:
-            print(f"Connesso a {PORTA_ARDUINO}")
+        with serial.Serial(ARDUINO_PORT, BAUDRATE, timeout=1) as ser:
+            print(f"Connected to {ARDUINO_PORT}")
             while True:
-                linea = ser.readline().decode('utf-8').strip()
-                if linea:
-                    print("Ricevuto:", linea)
-                    if linea.startswith("VOLUME_"):
-                        valore = linea.replace("VOLUME_", "")
-                        gestisci_volume(valore)
-                    elif linea == "MUTE":
-                        gestisci_mute()
-                    elif linea == "MEDIA":
-                        gestisci_media()
-                    elif linea in config:
-                        esegui_azione(config[linea])
+                line = ser.readline().decode('utf-8').strip()
+                if line:
+                    print("Received:", line)
+                    if line.startswith("VOLUME_"):
+                        value = line.replace("VOLUME_", "")
+                        handle_volume(value)
+                    elif line == "MUTE":
+                        handle_mute()
+                    elif line == "MEDIA":
+                        handle_media()
+                    elif line in config:
+                        execute_action(config[line])
     except Exception as e:
-        print(f"[ERRORE] Porta seriale: {e}")
+        print(f"[ERROR] Serial port: {e}")
         time.sleep(5)
-        ascolta_seriale(config)
+        listen_serial(config)
 
 def simulate_keypress(vk_code):
     KEYEVENTF_EXTENDEDKEY = 0x0001
@@ -77,38 +77,38 @@ def simulate_keypress(vk_code):
     ctypes.windll.user32.keybd_event(vk_code, 0, KEYEVENTF_EXTENDEDKEY, 0)
     ctypes.windll.user32.keybd_event(vk_code, 0, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, 0)
 
-def gestisci_volume(value):
+def handle_volume(value):
     global last_volume_value
     try:
-        valore = int(value)
-        delta = valore - last_volume_value
+        val = int(value)
+        delta = val - last_volume_value
         if delta != 0:
             vk = 0xAF if delta > 0 else 0xAE  # VK_VOLUME_UP / VK_VOLUME_DOWN
             for _ in range(abs(delta)):
                 simulate_keypress(vk)
             print(f"[DEBUG] Volume adjusted by {delta}")
-        last_volume_value = valore
+        last_volume_value = val
     except ValueError:
         print("[ERROR] Invalid volume value:", value)
 
-def gestisci_mute():
+def handle_mute():
     global is_muted
     simulate_keypress(0xAD)  # VK_VOLUME_MUTE
     is_muted = not is_muted
     print(f"[DEBUG] Mute toggled -> {'ON' if is_muted else 'OFF'}")
 
-def gestisci_media():
+def handle_media():
     simulate_keypress(0xB3)  # VK_MEDIA_PLAY_PAUSE
     print("[DEBUG] Media play/pause triggered")
 
-def seleziona_pulsante(btn):
-    global pulsante_selezionato
-    pulsante_selezionato = btn
-    print(f"[DEBUG] Pulsante selezionato: BUTTON_{btn}")
+def select_button(btn):
+    global selected_button
+    selected_button = btn
+    print(f"[DEBUG] Selected button: BUTTON_{btn}")
 
-def deseleziona_pulsante():
-    global pulsante_selezionato
-    pulsante_selezionato = None    
+def deselect_button():
+    global selected_button
+    selected_button = None
 
-def get_pulsante_selezionato():
-    return pulsante_selezionato
+def get_selected_button():
+    return selected_button

@@ -4,7 +4,7 @@
 #define DT 4
 #define SW 3
 
-// const int buttonPins[] = {A1, A2, A0, 11, 10, 9, 2, 6, 7, 2};  // ultimi = MEDIA
+// const int buttonPins[] = {A1, A2, A0, 11, 10, 9, 2, 6, 7, 2};  // last = MEDIA
 const int buttonPins[] = {6, 7, 8, 9, 10, 11, 12, A0, A1, 2};
 
 // Debounce timing
@@ -33,7 +33,7 @@ void setup() {
   pinMode(SW, INPUT_PULLUP);
   lastStateCLK = digitalRead(CLK);
 
-  // Pulsanti
+  // Buttons
   for (int i = 0; i < 10; i++) {
     pinMode(buttonPins[i], INPUT_PULLUP);
   }

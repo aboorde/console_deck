@@ -27,8 +27,8 @@ pip install pygame pyperclip pyserial
 
 **Module responsibilities:**
 - `main.py` - Entry point, event loop, keyboard/mouse handling
-- `gui.py` - Pygame rendering, UI state (button selection, input fields)
-- `logic.py` - Config persistence (`config.json`), action execution, serial communication, Windows media key simulation
+- `gui.py` - Pygame rendering (`draw_buttons`, `draw_config_panel`), UI state
+- `logic.py` - Config persistence, `execute_action`, `listen_serial`, Windows media key simulation
 
 **Arduino protocol** (`arduino_worker/arduino_worker.ino`):
 - Buttons send: `BUTTON_1` through `BUTTON_9`, `MEDIA`
